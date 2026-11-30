@@ -1,0 +1,62 @@
+<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+
+<button id="upload" type="button">Upload images</button>
+<button id="classify" type="button">Classify</button>
+
+<div id="images"></div>
+<pre id="urls"></pre>
+<pre id="result"></pre>
+
+<script>
+const files = document.querySelector('#files');
+const images = document.querySelector('#images');
+const output = document.querySelector('#urls');
+const result = document.querySelector('#result');
+const urls = [];
+
+document.querySelector('#upload').onclick = async () => {
+  for (const file of files.files) {
+    const name = crypto.randomUUID().replaceAll('-', '') + file.name.slice(file.name.lastIndexOf('.'));
+
+    const data = new FormData();
+    data.append('file', file);
+    data.append('name', name);
+
+    await fetch('/modules/custom/iform/client_helpers/upload.php?destination=../../../../../../files/indicia/upload/', {
+      method: 'POST',
+      body: data
+    });
+
+    const url = location.origin + '/sites/default/files/indicia/upload/' + name;
+
+    urls.push(url);
+    output.textContent += url + '\n';
+
+    const image = document.createElement('img');
+    image.src = url;
+    image.width = 200;
+    images.append(image);
+  }
+
+  files.value = '';
+};
+
+document.querySelector('#classify').onclick = async () => {
+  const payload = new URLSearchParams();
+  const key = urls.length === 1 ? 'image' : 'image[]';
+
+  urls.forEach(url => payload.append(key, url));
+
+  const response = await fetch('/api-proxy/indicia?_api_proxy_uri=nia', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+    body: payload
+  });
+
+  result.textContent = JSON.stringify(
+    await response.json(),
+    null,
+    2
+  );
+};
+</script>
