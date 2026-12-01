@@ -27,13 +27,11 @@ document.querySelector('#upload').onclick = async () => {
       body: data
     });
 
-    const url = location.origin + '/sites/default/files/indicia/upload/' + name;
-
-    urls.push(url);
-    output.textContent += url + '\n';
+    urls.push(name);
+    output.textContent += location.origin + '/sites/default/files/indicia/upload/' + name + '\n';
 
     const image = document.createElement('img');
-    image.src = url;
+    image.src = '/sites/default/files/indicia/upload/' + name;
     image.width = 200;
     images.append(image);
   }
